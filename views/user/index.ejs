@@ -1,0 +1,64 @@
+<!DOCTYPE html>
+<html lang="en">
+<head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Project Rabbit – Student Project Marketplace</title>
+<link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+<style>
+  .hero { background: linear-gradient(135deg,#1a1a2e,#16213e); color:#fff; padding:80px 0; }
+  .category-card { transition:.2s; cursor:pointer; }
+  .category-card:hover { transform:translateY(-4px); box-shadow:0 8px 24px rgba(0,0,0,.15); }
+</style>
+</head>
+<body>
+<%- include('navbar') %>
+<section class="hero text-center">
+  <div class="container">
+    <h1 class="display-5 fw-bold mb-3">🐇 Project Rabbit</h1>
+    <p class="lead mb-4">Find, buy & sell student projects. Ready-to-run source code with documentation.</p>
+    <a href="/ready-project-details" class="btn btn-primary btn-lg me-2">Browse Projects</a>
+    <a href="/customized-project-details" class="btn btn-outline-light btn-lg">Custom Order</a>
+  </div>
+</section>
+
+<div class="container py-5">
+  <h3 class="fw-bold text-center mb-4">Browse by Category</h3>
+  <% if(categories && categories.length > 0){ %>
+  <div class="row g-4">
+    <% categories.forEach(cat => { %>
+    <div class="col-md-3 col-6">
+      <a href="<%= cat.link || '#' %>" class="text-decoration-none">
+        <div class="card category-card text-center p-3 h-100">
+          <% if(cat.image){ %>
+            <img src="/uploads/<%= cat.image %>" alt="<%= cat.name %>" class="mx-auto mb-2"
+                 style="width:60px;height:60px;object-fit:cover;border-radius:50%">
+          <% } %>
+          <h6 class="fw-bold mb-1"><%= cat.name %></h6>
+          <% if(cat.price){ %><small class="text-success">From ₹<%= cat.price %></small><% } %>
+        </div>
+      </a>
+    </div>
+    <% }) %>
+  </div>
+  <% } %>
+
+  <div class="row g-4 mt-4">
+    <div class="col-md-4"><div class="card text-center p-4 border-primary">
+      <h2>🛒</h2><h5 class="fw-bold">Ready Projects</h5>
+      <p class="text-muted">Download complete projects instantly with source code.</p>
+      <a href="/ready-project-details" class="btn btn-primary">Browse</a>
+    </div></div>
+    <div class="col-md-4"><div class="card text-center p-4 border-success">
+      <h2>📦</h2><h5 class="fw-bold">Bundle Projects</h5>
+      <p class="text-muted">Get multiple projects bundled together at a discount.</p>
+      <a href="/bundle-project-details" class="btn btn-success">Browse</a>
+    </div></div>
+    <div class="col-md-4"><div class="card text-center p-4 border-warning">
+      <h2>⚙️</h2><h5 class="fw-bold">Custom Order</h5>
+      <p class="text-muted">Tell us your requirements and we'll build it for you.</p>
+      <a href="/customized-project-details" class="btn btn-warning">Order Now</a>
+    </div></div>
+  </div>
+</div>
+<%- include('footer') %>
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+</body></html>

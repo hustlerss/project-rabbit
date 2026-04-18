@@ -1,0 +1,79 @@
+<!DOCTYPE html>
+<html lang="en">
+<head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title><%= single_ready_projects.ProjectTitle %> – Project Rabbit</title>
+<link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+</head>
+<body>
+<%- include('navbar') %>
+<div class="container py-5">
+  <div class="row">
+    <div class="col-md-5">
+      <img src="/uploads/<%= single_ready_projects.ProjectImage %>"
+           class="img-fluid rounded shadow" alt="<%= single_ready_projects.ProjectTitle %>">
+    </div>
+    <div class="col-md-7">
+      <span class="badge bg-primary mb-2"><%= single_ready_projects.ProjectCategory %></span>
+      <h2 class="fw-bold"><%= single_ready_projects.ProjectTitle %></h2>
+      <div class="mb-2">⭐ <%= single_ready_projects.Rating %>/5</div>
+      <p class="text-muted"><%= single_ready_projects.ProjectDescription %></p>
+      <h3 class="text-success fw-bold mb-3">₹<%= single_ready_projects.Price %></h3>
+      <% if(user){ %>
+        <button id="buyBtn" class="btn btn-success btn-lg px-5"
+          data-id="<%= single_ready_projects.ProjectID %>"
+          data-type="ready"
+          data-amount="<%= single_ready_projects.Price %>"
+          data-title="<%= single_ready_projects.ProjectTitle %>">
+          🛒 Buy Now
+        </button>
+      <% } else { %>
+        <a href="/login" class="btn btn-outline-primary btn-lg">Login to Purchase</a>
+      <% } %>
+    </div>
+  </div>
+</div>
+<%- include('footer') %>
+<script src="https://checkout.razorpay.com/v1/checkout.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+<script>
+const btn = document.getElementById("buyBtn");
+if(btn){
+  btn.addEventListener("click", async () => {
+    btn.disabled = true; btn.textContent = "Processing...";
+    const res = await fetch("/payment/create-order", {
+      method: "POST",
+      headers: {"Content-Type":"application/x-www-form-urlencoded"},
+      body: `project_id=${btn.dataset.id}&project_type=${btn.dataset.type}&amount=${btn.dataset.amount}`
+    });
+    const data = await res.json();
+    if(!data.success){ alert("Payment error. Try again."); btn.disabled=false; btn.textContent="🛒 Buy Now"; return; }
+    const options = {
+      key: data.key_id,
+      amount: data.amount,
+      currency: "INR",
+      name: "Project Rabbit",
+      description: btn.dataset.title,
+      order_id: data.order_id,
+      handler: async function(response){
+        const v = await fetch("/payment/verify", {
+          method:"POST",
+          headers:{"Content-Type":"application/x-www-form-urlencoded"},
+          body: `razorpay_order_id=${response.razorpay_order_id}&razorpay_payment_id=${response.razorpay_payment_id}&razorpay_signature=${response.razorpay_signature}&project_id=${btn.dataset.id}&project_type=${btn.dataset.type}&amount=${btn.dataset.amount}`
+        });
+        const vd = await v.json();
+        if(vd.success){
+          alert("✅ Payment successful! Redirecting to your orders...");
+          window.location.href="/payment/my-orders";
+        } else {
+          alert("Payment verification failed: " + vd.message);
+        }
+      },
+      prefill: { name: data.user_name, email: data.user_email },
+      theme: { color: "#0d6efd" }
+    };
+    new Razorpay(options).open();
+    btn.disabled=false; btn.textContent="🛒 Buy Now";
+  });
+}
+</script>
+</body></html>

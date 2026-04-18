@@ -1,0 +1,76 @@
+<%# 
+  Include this in any project detail page:
+  <%- include('payment_button', { project_id: p.ProjectID, project_type: 'ready', amount: p.Price, title: p.ProjectTitle }) %>
+%>
+<% if(typeof user !== 'undefined' && user) { %>
+  <button class="btn btn-success px-4 py-2 fw-semibold" id="pay-btn-<%= project_id %>"
+    onclick="initiatePayment(<%= project_id %>, '<%= project_type %>', <%= amount %>, '<%= title %>')">
+    💳 Buy Now – ₹<%= amount %>
+  </button>
+  <a href="/payment/download/<%= project_type %>/<%= project_id %>" class="btn btn-outline-dark ms-2"
+     id="download-btn-<%= project_id %>" style="display:none">⬇ Download</a>
+<% } else { %>
+  <a href="/login" class="btn btn-success px-4 py-2 fw-semibold">Login to Buy – ₹<%= amount %></a>
+<% } %>
+
+<script src="https://checkout.razorpay.com/v1/checkout.js"></script>
+<script>
+async function initiatePayment(projectId, projectType, amount, title) {
+  try {
+    const res = await fetch('/payment/create-order', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ project_id: projectId, project_type: projectType, amount })
+    });
+    const data = await res.json();
+    if (!data.success) { alert('Payment initiation failed. Please try again.'); return; }
+
+    const options = {
+      key: data.key_id,
+      amount: data.amount,
+      currency: 'INR',
+      name: 'Project Rabbit',
+      description: title,
+      order_id: data.order_id,
+      handler: async function(response) {
+        const verify = await fetch('/payment/verify', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            razorpay_order_id: response.razorpay_order_id,
+            razorpay_payment_id: response.razorpay_payment_id,
+            razorpay_signature: response.razorpay_signature,
+            project_id: projectId,
+            project_type: projectType,
+            amount
+          })
+        });
+        const vdata = await verify.json();
+        if (vdata.success) {
+          alert('✅ Payment successful! Click Download to get your project.');
+          document.getElementById('pay-btn-' + projectId).style.display = 'none';
+          document.getElementById('download-btn-' + projectId).style.display = 'inline-block';
+        } else {
+          alert('Payment verification failed: ' + vdata.message);
+        }
+      },
+      prefill: { name: data.user_name, email: data.user_email },
+      theme: { color: '#1a1a2e' }
+    };
+    new Razorpay(options).open();
+  } catch(e) {
+    alert('Something went wrong. Please try again.');
+    console.error(e);
+  }
+}
+
+// Check if already purchased on page load
+(async () => {
+  const check = await fetch(`/payment/check?project_id=<%= project_id %>&project_type=<%= project_type %>`);
+  const data = await check.json();
+  if (data.purchased) {
+    document.getElementById('pay-btn-<%= project_id %>').style.display = 'none';
+    document.getElementById('download-btn-<%= project_id %>').style.display = 'inline-block';
+  }
+})();
+</script>

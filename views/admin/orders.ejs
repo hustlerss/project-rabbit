@@ -1,0 +1,50 @@
+<!DOCTYPE html>
+<html lang="en">
+<head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Orders – Admin</title>
+<link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+<link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.0/font/bootstrap-icons.css" rel="stylesheet">
+<style>
+  body{background:#f8f9fa;}
+  .sidebar{width:240px;background:#1a1a2e;min-height:100vh;position:fixed;top:0;left:0;}
+  .sidebar a{color:#adb5bd;text-decoration:none;display:block;padding:10px 20px;border-radius:8px;margin:2px 8px;font-size:14px;}
+  .sidebar a:hover,.sidebar a.active{background:#2d2d6e;color:#fff;}
+  .main{margin-left:240px;padding:30px;}
+</style>
+</head>
+<body>
+<div class="sidebar">
+  <div class="px-4 py-4 text-white fw-bold fs-5">🐇 Admin Panel</div>
+  <a href="/admin"><i class="bi bi-speedometer2 me-2"></i>Dashboard</a>
+  <a href="/admin/users"><i class="bi bi-people me-2"></i>Users</a>
+  <a href="/admin/orders" class="active"><i class="bi bi-bag me-2"></i>Orders</a>
+  <a href="/admin/ready-project-list"><i class="bi bi-box me-2"></i>Ready Projects</a>
+  <a href="/admin/logout" class="text-danger"><i class="bi bi-box-arrow-right me-2"></i>Logout</a>
+</div>
+<div class="main">
+  <h4 class="fw-bold mb-4">All Orders (<%= orders.length %>)</h4>
+  <div class="card border-0 shadow-sm">
+    <div class="table-responsive">
+      <table class="table table-hover align-middle mb-0">
+        <thead class="table-dark">
+          <tr><th>#</th><th>User</th><th>Project Type</th><th>Amount</th><th>Payment ID</th><th>Order ID</th><th>Date</th></tr>
+        </thead>
+        <tbody>
+          <% orders.forEach((o,i) => { %>
+          <tr>
+            <td><%= i+1 %></td>
+            <td><%= o.user_name %><br><small class="text-muted"><%= o.user_email %></small></td>
+            <td><span class="badge bg-secondary text-capitalize"><%= o.project_type %></span></td>
+            <td class="fw-semibold text-success">₹<%= o.amount %></td>
+            <td class="text-muted small"><%= o.razorpay_payment_id %></td>
+            <td class="text-muted small"><%= o.razorpay_order_id %></td>
+            <td class="text-muted small"><%= new Date(o.created_at).toLocaleDateString('en-IN') %></td>
+          </tr>
+          <% }) %>
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>
+</body>
+</html>
